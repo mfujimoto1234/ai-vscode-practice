@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>会議室予約</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Yu Gothic UI", "Hiragino Sans", Meiryo, system-ui, sans-serif;
+      color: #172d2b;
+      background: #f1f5f3;
+      line-height: 1.6;
+      --muted: #4e625d;
+      --border: #dce6e1;
+      --accent: #12624f;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    h1, h2, p { margin: 0; }
+
+    header {
+      background: #123c34;
+      color: #fff;
+      padding: 3rem 1.25rem 4.5rem;
+    }
+
+    .header-content, main { max-width: 72rem; margin-inline: auto; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.2; }
+    header p { margin-top: .75rem; color: #e4f0eb; }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+      align-items: start;
+      gap: 1.25rem;
+      margin-top: -2rem;
+      padding: 0 1.25rem 2.5rem;
+    }
+
+    section {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      box-shadow: 0 8px 24px #123c340b;
+    }
+
+    h2 { font-size: 1.3rem; }
+    .hint { margin-top: .25rem; color: var(--muted); font-size: .9rem; }
+    form { display: grid; gap: .9rem; margin-top: 1.25rem; }
+    label { display: grid; gap: .25rem; font-size: .9rem; font-weight: 700; }
+
+    input, button {
+      min-width: 0;
+      width: 100%;
+      min-height: 2.75rem;
+      border-radius: .5rem;
+      padding: .55rem .75rem;
+      font: inherit;
+    }
+
+    input { border: 1px solid #a4b6af; background: #fff; color: inherit; font-weight: 400; }
+    :focus-visible { outline: 3px solid #217961; outline-offset: 2px; }
+    button { margin-top: .25rem; border: 0; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+    button:hover:not(:disabled) { background: #0b4c3d; }
+    button:disabled { opacity: .65; cursor: wait; }
+
+    #form-message:not(:empty) {
+      padding: .65rem .8rem;
+      border-radius: .5rem;
+      background: #e9f5ee;
+      color: #195640;
+      font-size: .9rem;
+    }
+
+    #form-message[data-error]:not(:empty) { background: #fceeed; color: #8b2c25; }
+    #list-message:not(:empty) { padding: 1.75rem .5rem; color: var(--muted); text-align: center; }
+    .reservation-list { display: grid; margin: 1rem 0 0; padding: 0; list-style: none; }
+
+    .reservation-list li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+      gap: .5rem 1rem;
+      padding: .85rem 0;
+      border-top: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+
+    .reservation-list span, .reservation-list time { display: block; font-size: .9rem; }
+    .reservation-list span { color: var(--muted); }
+
+    @media (max-width: 46rem) {
+      main { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 26rem) {
+      .reservation-list li { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <h1>会議室予約</h1>
+      <p>会議室の利用時間を登録し、予約状況を確認できます</p>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="new-reservation">
+      <h2 id="new-reservation">新規予約</h2>
+      <p class="hint" id="time-zone">すべて必須です。日時は日本時間（UTC+09:00）です。</p>
+      <form id="reservation-form">
+        <label>会議室ID
+          <input name="roomId" type="text" required>
+        </label>
+        <label>利用者ID
+          <input name="userId" type="text" required>
+        </label>
+        <label>開始日時
+          <input name="start" type="datetime-local" required aria-describedby="time-zone">
+        </label>
+        <label>終了日時
+          <input name="end" type="datetime-local" required aria-describedby="time-zone">
+        </label>
+        <button type="submit" disabled>予約を登録</button>
+        <p id="form-message" role="status"></p>
+      </form>
+    </section>
+
+    <section aria-labelledby="reservations-heading">
+      <h2 id="reservations-heading">予約一覧</h2>
+      <p class="hint">開始日時順・このブラウザーに保存</p>
+      <p id="list-message" role="status">予約を読み込んでいます。</p>
+      <ul id="reservation-list" class="reservation-list" role="list"></ul>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const form = document.querySelector("#reservation-form");
+    const submitButton = form.querySelector("button");
+    const formMessage = document.querySelector("#form-message");
+    const listMessage = document.querySelector("#list-message");
+    const list = document.querySelector("#reservation-list");
+    const storeName = "reservations";
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open("room-learn-01", 1);
+
+        request.onupgradeneeded = () => {
+          const store = request.result.createObjectStore(storeName, { autoIncrement: true });
+          store.createIndex("roomId", "roomId");
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function createReservation(data) {
+      const roomId = data.get("roomId")?.trim();
+      const userId = data.get("userId")?.trim();
+      const start = data.get("start");
+      const end = data.get("end");
+
+      if (!roomId || !userId || !start || !end) {
+        throw new Error("すべての項目を入力してください。");
+      }
+
+      const startWithOffset = `${start}+09:00`;
+      const endWithOffset = `${end}+09:00`;
+      const startTime = Date.parse(startWithOffset);
+      const endTime = Date.parse(endWithOffset);
+      if (!Number.isFinite(startTime) || !Number.isFinite(endTime)) {
+        throw new Error("有効な開始日時と終了日時を入力してください。");
+      }
+      if (startTime >= endTime) {
+        throw new Error("終了日時は開始日時より後にしてください。");
+      }
+
+      return { roomId, userId, start: startWithOffset, end: endWithOffset, startTime, endTime };
+    }
+
+    function saveReservation(database, reservation) {
+      return new Promise((resolve, reject) => {
+        // One readwrite transaction keeps the overlap check and insert atomic across tabs.
+        const transaction = database.transaction(storeName, "readwrite");
+        const store = transaction.objectStore(storeName);
+        const request = store.index("roomId").getAll(reservation.roomId);
+        let overlaps = false;
+
+        request.onsuccess = () => {
+          overlaps = request.result.some(existing =>
+            reservation.startTime < existing.endTime && existing.startTime < reservation.endTime
+          );
+          if (!overlaps) {
+            store.add(reservation);
+          }
+        };
+        transaction.oncomplete = () => resolve(!overlaps);
+        transaction.onabort = () => reject(transaction.error);
+      });
+    }
+
+    function readReservations(database) {
+      return new Promise((resolve, reject) => {
+        const transaction = database.transaction(storeName, "readonly");
+        const request = transaction.objectStore(storeName).getAll();
+        transaction.oncomplete = () => resolve(request.result);
+        transaction.onabort = () => reject(transaction.error);
+      });
+    }
+
+    function renderReservation(reservation) {
+      const row = document.createElement("li");
+      const identity = document.createElement("div");
+      const room = document.createElement("strong");
+      const user = document.createElement("span");
+      const interval = document.createElement("div");
+
+      room.textContent = `会議室 ${reservation.roomId}`;
+      user.textContent = `利用者 ${reservation.userId}`;
+      identity.append(room, user);
+
+      for (const [label, value] of [["開始", reservation.start], ["終了", reservation.end]]) {
+        const time = document.createElement("time");
+        time.dateTime = value;
+        time.textContent = `${label} ${value.slice(0, -6).replace("T", " ")}`;
+        interval.append(time);
+      }
+
+      row.append(identity, interval);
+      return row;
+    }
+
+    async function refreshList(database) {
+      try {
+        const reservations = await readReservations(database);
+        reservations.sort((first, second) => first.startTime - second.startTime);
+        list.replaceChildren(...reservations.map(renderReservation));
+        listMessage.textContent = reservations.length ? "" : "予約はまだありません。";
+      } catch {
+        listMessage.textContent = "予約一覧を読み込めませんでした。";
+      }
+    }
+
+    function showFormMessage(message, error = false) {
+      formMessage.toggleAttribute("data-error", error);
+      formMessage.textContent = message;
+    }
+
+    async function initialize() {
+      let database;
+      try {
+        database = await openDatabase();
+      } catch {
+        listMessage.textContent = "ブラウザーの保存領域を開けませんでした。";
+        return;
+      }
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        showFormMessage("");
+
+        let reservation;
+        try {
+          reservation = createReservation(new FormData(form));
+        } catch (error) {
+          showFormMessage(error.message, true);
+          return;
+        }
+
+        submitButton.disabled = true;
+        try {
+          const saved = await saveReservation(database, reservation);
+          if (saved) {
+            showFormMessage("予約を登録しました。");
+          } else {
+            showFormMessage("この会議室には、指定した時間帯と重なる予約があります。", true);
+          }
+          await refreshList(database);
+        } catch {
+          showFormMessage("予約を保存できませんでした。もう一度お試しください。", true);
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      window.addEventListener("focus", () => refreshList(database));
+      await refreshList(database);
+      submitButton.disabled = false;
+    }
+
+    initialize();
+  </script>
+</body>
+</html>
