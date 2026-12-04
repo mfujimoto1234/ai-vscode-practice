@@ -39,6 +39,12 @@ public class Customer {
         this.phone = phone;
     }
 
+    public void updateDetails(String name, String email, String phone) {
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+    }
+
     @PrePersist
     public void prePersist() {
         if (this.createdAt == null) {

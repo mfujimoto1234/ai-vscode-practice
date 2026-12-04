@@ -1,6 +1,6 @@
 # 顧客管理API
 
-顧客を登録し、登録済みの顧客を一覧取得する社内Webシステム向けのバックエンドAPIです。
+顧客の登録・編集・削除・一覧取得を行う社内Webシステム向けのバックエンドAPIです。
 
 ## 使用技術
 
@@ -104,9 +104,14 @@ cd backend
 | メソッド | パス | 成功時 | 内容 |
 | --- | --- | --- | --- |
 | GET | `/api/customers` | 200 OK | 顧客一覧をID昇順のJSON配列で返す |
+| GET | `/api/customers/search?name=xxx` | 200 OK | 名前の部分一致で検索し、結果をID昇順のJSON配列で返す |
 | POST | `/api/customers` | 201 Created | JSONで受け取った顧客情報を保存して返す |
+| PUT | `/api/customers/{id}` | 200 OK | 指定したIDの顧客情報を更新して返す |
+| DELETE | `/api/customers/{id}` | 204 No Content | 指定したIDの顧客を削除する。存在しないIDには404を返す |
 
-顧客の返却項目は `id`、`name`、`email`、`phone`、`createdAt` です。登録時の `name` と `email` は必須で、`phone` は省略できます。
+顧客の返却項目は `id`、`name`、`email`、`phone`、`createdAt` です。登録・編集時の `name` と `email` は必須です。編集時に `phone` を省略するか `null` を送ると、登録済みの電話番号が消去されます。存在しない顧客IDは `404 Not Found`、ほかの顧客とメールアドレスが重複すると `409 Conflict` を返します。
+
+検索は大文字・小文字を区別しません。`name` が未指定または空白のみの場合は `400 Bad Request`、一致する顧客がいない場合は空配列 `[]` を返します。
 
 ## APIを確認する
 

@@ -20,6 +20,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -43,6 +44,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleUnreadableJson(HttpServletRequest request) {
         return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON).body(
                 createError(HttpStatus.BAD_REQUEST, "JSONの形式が正しくありません", request, List.of()));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException exception,
+            HttpServletRequest request) {
+        List<ApiFieldError> errors = List.of(new ApiFieldError(exception.getName(), "値の形式が正しくありません"));
+        return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON).body(
+                createError(HttpStatus.BAD_REQUEST, "入力内容が正しくありません", request, errors));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
