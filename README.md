@@ -1,1 +1,0 @@
-# AI VS Code Practice
