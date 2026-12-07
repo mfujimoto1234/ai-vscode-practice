@@ -6,16 +6,29 @@
   },
   "postCreateCommand": "test -e .env || cp .env.example .env",
   "postStartCommand": "docker compose up -d --wait db",
-  "forwardPorts": [8080],
+  "forwardPorts": [
+    8080
+  ],
   "portsAttributes": {
-    "8080": {
-      "label": "Spring Boot API"
-    },
     "5432": {
       "onAutoForward": "ignore"
     },
     "5433": {
       "onAutoForward": "ignore"
+    },
+    "8080": {
+      "label": "Spring Boot API"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "java.compile.nullAnalysis.mode": "automatic"
+      },
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "openai.chatgpt"
+      ]
     }
   }
 }
