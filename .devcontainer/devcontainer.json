@@ -26,8 +26,27 @@
         "java.compile.nullAnalysis.mode": "automatic"
       },
       "extensions": [
+        "anthropic.claude-code",
+        "eamodio.gitlens",
+        "mathematic.vscode-pdf",
+        "ms-azuretools.vscode-containers",
+        "ms-azuretools.vscode-docker",
+        "ms-ceintl.vscode-language-pack-ja",
+        "openai.chatgpt",
+        "postman.postman-for-vscode",
+        "rangav.vscode-thunder-client",
+        "redhat.java",
+        "vmware.vscode-boot-dev-pack",
+        "vmware.vscode-spring-boot",
+        "vscjava.migrate-java-to-azure",
+        "vscjava.vscode-gradle",
+        "vscjava.vscode-java-debug",
+        "vscjava.vscode-java-dependency",
         "vscjava.vscode-java-pack",
-        "openai.chatgpt"
+        "vscjava.vscode-java-test",
+        "vscjava.vscode-maven",
+        "vscjava.vscode-spring-boot-dashboard",
+        "vscjava.vscode-spring-initializr"
       ]
     }
   }
