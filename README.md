@@ -29,12 +29,29 @@ customer-system/
 │  ├─ customer.json
 │  └─ customer-invalid.json
 ├─ .github/workflows/maven.yml
+├─ .devcontainer/devcontainer.json
 ├─ .env.example
 ├─ docker-compose.yml
 ├─ .gitattributes
 ├─ .gitignore
 └─ README.md
 ```
+
+## GitHub Codespacesで開発する
+
+GitHubでこの設定を含むブランチを選び、**Code → Codespaces → Create codespace** を押します。Java 21とDocker Composeが入った開発環境が作成されます。初回に `.env.example` から開発用の `.env` が作成され、Codespaceの起動時にPostgreSQLが立ち上がります。
+
+ターミナルでPostgreSQLの状態を確認し、Spring Bootを起動します。
+
+```bash
+docker compose ps
+cd backend
+bash ./mvnw spring-boot:run
+```
+
+VS Codeの **Ports** タブに表示される8080の転送先を開き、URLの末尾に `/api/customers` を付けると、顧客一覧APIを確認できます。
+
+Codespaceには新しい開発用データベースが作成されます。手元のPostgreSQLのデータを引き継ぐ場合は、開発用データを別途エクスポートして復元します。秘密情報をクラウド側で使う場合は、GitHubのCodespaces Secretsに登録してください。
 
 ## 事前準備
 

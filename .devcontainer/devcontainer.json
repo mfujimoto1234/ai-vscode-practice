@@ -1,0 +1,34 @@
+{
+  "name": "Customer Management API",
+  "image": "mcr.microsoft.com/devcontainers/java:21-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+  },
+  "postCreateCommand": "test -e .env || cp .env.example .env",
+  "postStartCommand": "docker compose up -d --wait db",
+  "forwardPorts": [
+    8080
+  ],
+  "portsAttributes": {
+    "5432": {
+      "onAutoForward": "ignore"
+    },
+    "5433": {
+      "onAutoForward": "ignore"
+    },
+    "8080": {
+      "label": "Spring Boot API"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "java.compile.nullAnalysis.mode": "automatic"
+      },
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "openai.chatgpt"
+      ]
+    }
+  }
+}
