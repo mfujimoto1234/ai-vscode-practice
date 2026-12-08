@@ -1,7 +1,8 @@
 services:
   db:
-    image: postgres:18
+    image: pgvector/pgvector:0.8.7-pg18-trixie
     container_name: local-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-app_db}
       POSTGRES_USER: ${POSTGRES_USER:-app_user}
@@ -10,11 +11,68 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+      - ./docker/postgres/01-enable-pgvector.sql:/docker-entrypoint-initdb.d/01-enable-pgvector.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app_user} -d ${POSTGRES_DB:-app_db}"]
       interval: 5s
       timeout: 5s
       retries: 10
 
+  pgadmin:
+    image: dpage/pgadmin4:9
+    container_name: local-pgadmin
+    restart: unless-stopped
+    environment:
+      # 開発用: ログイン画面なしで開く（デスクトップモード）
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      # Codespaces のHTTPSプロキシ経由だとリファラー/送信元IPが変わり、
+      # API が 401（CSRF/セッション無効）になるため無効化する
+      PGADMIN_CONFIG_WTF_CSRF_SSL_STRICT: "False"
+      PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: "False"
+      # デスクトップモードでも起動時に必須（ログインには使われない）
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
+      PGADMIN_REPLACE_SERVERS_ON_STARTUP: "True"
+    configs:
+      - source: pgadmin_servers
+        target: /pgadmin4/servers.json
+      # パスワードファイルは起動のたびに .env の値から作り直される
+      - source: pgadmin_pgpass
+        target: /pgadmin4/pgpass
+        uid: "5050"
+        mode: 0600
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      # クエリ履歴や画面レイアウトなどの設定を保持する
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      db:
+        condition: service_healthy
+
+configs:
+  pgadmin_servers:
+    content: |
+      {
+        "Servers": {
+          "1": {
+            "Name": "local-postgres",
+            "Group": "Servers",
+            "Host": "db",
+            "Port": 5432,
+            "MaintenanceDB": "${POSTGRES_DB:-app_db}",
+            "Username": "${POSTGRES_USER:-app_user}",
+            "PassFile": "/pgadmin4/pgpass",
+            "SSLMode": "prefer"
+          }
+        }
+      }
+  pgadmin_pgpass:
+    content: |
+      db:5432:*:${POSTGRES_USER:-app_user}:${POSTGRES_PASSWORD:-app_password}
+
 volumes:
   postgres_data:
+  pgadmin_data:

@@ -1,0 +1,79 @@
+{
+  "info": {
+    "name": "customers API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "insert（顧客登録）",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/customers",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "customers"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"山田一郎\",\n  \"email\": \"yamadaI@example.com\",\n  \"phone\": \"090-0000-0003\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "search（名前で検索）",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/customers/search?name=山田",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "customers", "search"],
+          "query": [{ "key": "name", "value": "山田" }]
+        }
+      }
+    },
+    {
+      "name": "list（一覧）",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/customers",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "customers"]
+        }
+      }
+    },
+    {
+      "name": "update（更新）",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/customers/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "customers", "1"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"山田三郎\",\n  \"email\": \"yamadaS@example.com\",\n  \"phone\": \"090-0000-0002\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "delete（削除）",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/api/customers/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "customers", "1"]
+        }
+      }
+    }
+  ]
+}

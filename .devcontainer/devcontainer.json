@@ -10,14 +10,19 @@
   },
   "onCreateCommand": "bash .devcontainer/persist-auth.sh",
   "postCreateCommand": "test -e .env || cp .env.example .env",
-  "postStartCommand": "bash .devcontainer/persist-auth.sh && docker compose up -d --wait db",
+  "postStartCommand": "bash .devcontainer/persist-auth.sh && docker compose up -d --wait db pgadmin",
   "forwardPorts": [
     8080,
-    1455
+    1455,
+    5050
   ],
   "portsAttributes": {
     "1455": {
       "label": "Codex sign-in callback",
+      "onAutoForward": "silent"
+    },
+    "8765": {
+      "label": "Antigravity server",
       "onAutoForward": "silent"
     },
     "5432": {
@@ -28,6 +33,10 @@
     },
     "8080": {
       "label": "Spring Boot API"
+    },
+    "5050": {
+      "label": "pgAdmin",
+      "onAutoForward": "notify"
     }
   },
   "customizations": {
