@@ -4,9 +4,12 @@
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:4": {}
   },
-  "onCreateCommand": "bash .devcontainer/persist-codex.sh",
+  "remoteEnv": {
+    "CLAUDE_CONFIG_DIR": "/workspaces/.claude-config"
+  },
+  "onCreateCommand": "bash .devcontainer/persist-auth.sh",
   "postCreateCommand": "test -e .env || cp .env.example .env",
-  "postStartCommand": "bash .devcontainer/persist-codex.sh && docker compose up -d --wait db",
+  "postStartCommand": "bash .devcontainer/persist-auth.sh && docker compose up -d --wait db",
   "forwardPorts": [
     8080,
     1455
