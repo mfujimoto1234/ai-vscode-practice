@@ -2,7 +2,8 @@
   "name": "Customer Management API",
   "image": "mcr.microsoft.com/devcontainers/java:21-bookworm",
   "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {},
+    "ghcr.io/devcontainers/features/git-lfs:1": {}
   },
   "remoteEnv": {
     "CLAUDE_CONFIG_DIR": "/workspaces/.claude-config"
