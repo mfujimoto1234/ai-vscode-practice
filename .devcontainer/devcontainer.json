@@ -4,12 +4,18 @@
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:4": {}
   },
+  "onCreateCommand": "bash .devcontainer/persist-codex.sh",
   "postCreateCommand": "test -e .env || cp .env.example .env",
-  "postStartCommand": "docker compose up -d --wait db",
+  "postStartCommand": "bash .devcontainer/persist-codex.sh && docker compose up -d --wait db",
   "forwardPorts": [
-    8080
+    8080,
+    1455
   ],
   "portsAttributes": {
+    "1455": {
+      "label": "Codex sign-in callback",
+      "onAutoForward": "silent"
+    },
     "5432": {
       "onAutoForward": "ignore"
     },
