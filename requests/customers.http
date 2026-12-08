@@ -1,0 +1,36 @@
+### 顧客APIの動作確認用（VS Code拡張「REST Client」で実行）
+# 各リクエストの上に表示される「Send Request」をクリックすると送信されます。
+# 事前に docker compose up -d と backend での ./mvnw spring-boot:run が必要です。
+
+@baseUrl = http://localhost:8080/api/customers
+
+### 一覧取得
+GET {{baseUrl}}
+
+### 名前で検索（部分一致・大文字小文字区別なし）
+GET {{baseUrl}}/search?name=山田
+
+### 登録（同じメールで2回送ると409）
+POST {{baseUrl}}
+Content-Type: application/json
+
+< ./customer.json
+
+### 登録（入力エラーで400）
+POST {{baseUrl}}
+Content-Type: application/json
+
+< ./customer-invalid.json
+
+### 編集（IDは一覧取得の結果に合わせて変更）
+PUT {{baseUrl}}/1
+Content-Type: application/json
+
+{
+  "name": "山田三郎",
+  "email": "yamadaS@example.com",
+  "phone": "090-1111-2222"
+}
+
+### 削除（IDは一覧取得の結果に合わせて変更）
+DELETE {{baseUrl}}/1
