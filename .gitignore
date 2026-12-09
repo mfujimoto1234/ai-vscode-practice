@@ -9,3 +9,5 @@ target/
 .env
 .DS_Store
 Thumbs.db
+/docs/claude-history/
+/docs/codex-history/

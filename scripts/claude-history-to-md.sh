@@ -1,15 +1,30 @@
 #!/usr/bin/env bash
-# Claude Code の会話履歴（JSONL）を Markdown に変換して docs/claude-history/ に保存する。
+# Claude Code の会話履歴（JSONL）を Markdown に変換する。
 #
 # 使い方:
 #   - Hook から: 標準入力に Hook の JSON（transcript_path, session_id を含む）を渡す
 #   - 手動で:    scripts/claude-history-to-md.sh <transcript.jsonl> [...]
 #
-# 保存先はリポジトリ内なので、Git のコミット対象になる。
+# CLAUDE_HISTORY_DIR に非公開リポジトリ内の保存先を指定する。
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-out_dir="${CLAUDE_HISTORY_DIR:-$repo_root/docs/claude-history}"
+if [[ -z "${CLAUDE_HISTORY_DIR:-}" ]]; then
+  if (( $# == 0 )); then
+    exit 0
+  fi
+  printf '%s\n' 'CLAUDE_HISTORY_DIR に非公開リポジトリ内の保存先を指定してください。' >&2
+  exit 1
+fi
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+out_dir="$(realpath -m -- "$CLAUDE_HISTORY_DIR")"
+case "$out_dir" in
+  "$repo_root"|"$repo_root"/*)
+    printf '%s\n' '会話履歴の保存先は公開リポジトリの外に指定してください。' >&2
+    exit 1
+    ;;
+esac
+
 mkdir -p "$out_dir"
 
 convert() {
