@@ -11,3 +11,4 @@ target/
 Thumbs.db
 /docs/claude-history/
 /docs/codex-history/
+/.claude/settings.local.json
